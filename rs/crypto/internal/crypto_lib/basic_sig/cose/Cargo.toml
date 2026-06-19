@@ -1,0 +1,19 @@
+[package]
+name = "ic-crypto-internal-basic-sig-cose"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+description.workspace = true
+documentation.workspace = true
+
+[dependencies]
+ic-ed25519 = { path = "../../../../../../packages/ic-ed25519" }
+ic-secp256r1 = { path = "../../../../../../packages/ic-secp256r1" }
+ic-crypto-internal-basic-sig-rsa-pkcs1 = { path = "../rsa_pkcs1" }
+ic-types = { path = "../../../../../types/types" }
+serde = { workspace = true }
+serde_cbor = { workspace = true }
+
+[dev-dependencies]
+hex = { workspace = true }
+ic-crypto-internal-test-vectors = { path = "../../../test_vectors" }

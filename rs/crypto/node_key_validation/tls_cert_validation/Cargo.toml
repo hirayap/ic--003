@@ -1,0 +1,26 @@
+[package]
+name = "ic-crypto-tls-cert-validation"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+description.workspace = true
+documentation.workspace = true
+
+[dependencies]
+########################################################
+# Because this crate is used in a canister, we can only
+# use dependencies that can be compiled to WebAssembly.
+########################################################
+hex = { workspace = true }
+ic-ed25519 = { path = "../../../../packages/ic-ed25519" }
+ic-protobuf = { path = "../../../protobuf" }
+ic-types = { path = "../../../types/types" }
+serde = { workspace = true }
+x509-parser = { workspace = true }
+
+[dev-dependencies]
+assert_matches = { workspace = true }
+curve25519-dalek = { workspace = true }
+ic-crypto-test-utils-keys = { path = "../../test_utils/keys" }
+ic-crypto-test-utils-reproducible-rng = { path = "../../test_utils/reproducible_rng" }
+ic-crypto-test-utils-tls = { path = "../../test_utils/tls" }

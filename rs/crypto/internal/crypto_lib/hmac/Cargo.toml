@@ -1,0 +1,14 @@
+[package]
+name = "ic-crypto-internal-hmac"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+description.workspace = true
+documentation.workspace = true
+
+[dependencies]
+ic-crypto-sha2 = { path = "../../../sha2" }
+
+[dev-dependencies]
+hex = { workspace = true }
+wycheproof = { version = "0.6", default-features = false, features = ["hkdf", "mac"] }

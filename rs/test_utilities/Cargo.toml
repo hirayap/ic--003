@@ -1,0 +1,42 @@
+[package]
+name = "ic-test-utilities"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+description.workspace = true
+documentation.workspace = true
+
+[dependencies]
+hex-literal = "0.4.1"
+ic-btc-replica-types = { path = "../bitcoin/replica_types" }
+ic-canonical-state = { path = "../canonical_state" }
+ic-canonical-state-tree-hash = { path = "../canonical_state/tree_hash" }
+ic-config = { path = "../config" }
+ic-consensus-features = { path = "../consensus/features" }
+ic-crypto-sha2 = { path = "../crypto/sha2" }
+ic-crypto-tree-hash = { path = "../crypto/tree_hash" }
+ic-cycles-account-manager = { path = "../cycles_account_manager" }
+ic-interfaces = { path = "../interfaces" }
+ic-interfaces-certified-stream-store = { path = "../interfaces/certified_stream_store" }
+ic-interfaces-state-manager = { path = "../interfaces/state_manager" }
+ic-interfaces-state-manager-mocks = { path = "../interfaces/state_manager/mocks" }
+ic-metrics = { path = "../monitoring/metrics" }
+ic-registry-subnet-type = { path = "../registry/subnet_type" }
+ic-replicated-state = { path = "../replicated_state" }
+ic-test-utilities-types = { path = "./types" }
+ic-types-cycles = { path = "../types/cycles" }
+ic-types = { path = "../types/types" }
+ic-universal-canister = { path = "../universal_canister/lib" }
+lazy_static = { workspace = true }
+nix = { workspace = true }
+serde = { workspace = true }
+serde_cbor = { workspace = true }
+socket2 = { workspace = true }
+tempfile = { workspace = true }
+wat = { workspace = true }
+
+[dev-dependencies]
+ic-artifact-pool = { path = "../artifact_pool" }
+ic-test-utilities-logger = { path = "./logger" }
+rusty-fork = "0.3.0"
+wasmprinter = { workspace = true }

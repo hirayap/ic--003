@@ -1,0 +1,114 @@
+//! ECDSA signature methods
+use super::types;
+use ic_types::crypto::{AlgorithmId, CryptoError, CryptoResult};
+
+/// Parse a secp256k1 public key from the DER enncoding
+///
+/// # Arguments
+/// * `pk_der` is the binary DER encoding of the public key
+/// # Errors
+/// * `MalformedPublicKey` if the public key could not be parsed
+/// # Returns
+/// The decoded public key
+pub fn public_key_from_der(pk_der: &[u8]) -> CryptoResult<types::PublicKeyBytes> {
+    let pkey = ic_secp256k1::PublicKey::deserialize_der(pk_der).map_err(|e| {
+        CryptoError::MalformedPublicKey {
+            algorithm: AlgorithmId::EcdsaSecp256k1,
+            key_bytes: Some(pk_der.to_vec()),
+            internal_error: format!("{e:?}"),
+        }
+    })?;
+
+    let pk_bytes = pkey.serialize_sec1(false);
+
+    // Check pk_der is in canonical form (uncompressed).
+
+    if pkey.serialize_der() != pk_der {
+        return Err(CryptoError::MalformedPublicKey {
+            algorithm: AlgorithmId::EcdsaSecp256k1,
+            key_bytes: Some(pk_der.to_vec()),
+            internal_error: "non-canonical encoding".to_string(),
+        });
+    }
+    Ok(types::PublicKeyBytes::from(pk_bytes))
+}
+
+/// Encode a secp256k1 public key to the DER encoding
+///
+/// # Arguments
+/// * `pk` is the public key
+/// # Errors
+/// * `MalformedPublicKey` if the public key seems to be invalid
+/// # Returns
+/// The encoded public key
+pub fn public_key_to_der(pk: &types::PublicKeyBytes) -> CryptoResult<Vec<u8>> {
+    let pkey = ic_secp256k1::PublicKey::deserialize_sec1(&pk.0).map_err(|e| {
+        CryptoError::MalformedPublicKey {
+            algorithm: AlgorithmId::EcdsaSecp256k1,
+            key_bytes: Some(pk.0.to_vec()),
+            internal_error: format!("{e:?}"),
+        }
+    })?;
+
+    Ok(pkey.serialize_der())
+}
+
+/// Sign a message using a secp256k1 private key
+///
+/// # Arguments
+/// * `msg` is the message digest to be signed
+/// * `sk` is the private key
+/// # Errors
+/// * `InvalidArgument` if the digest is too small
+/// * `MalformedSecretKey` if the private key seems to be invalid
+/// # Returns
+/// The generated signature
+pub fn sign(msg: &[u8], sk: &types::SecretKeyBytes) -> CryptoResult<types::SignatureBytes> {
+    let signing_key = ic_secp256k1::PrivateKey::deserialize_rfc5915_der(sk.0.expose_secret())
+        .map_err(|_| {
+            CryptoError::MalformedSecretKey {
+                algorithm: AlgorithmId::EcdsaSecp256k1,
+                internal_error: "Error deserializing key".to_string(), // don't leak sensitive information
+            }
+        })?;
+
+    let sig_bytes = signing_key.sign_digest_with_ecdsa(msg);
+    Ok(types::SignatureBytes(sig_bytes))
+}
+
+/// Verify a signature using a secp256k1 public key
+///
+/// # Arguments
+/// * `sig` is the signature to be verified
+/// * `msg` is the message digest
+/// * `pk` is the public key
+/// # Errors
+/// * `MalformedPublicKey` if the public key seems to be invalid
+/// * `SignatureVerification` if the signature could not be verified
+/// # Returns
+/// `Ok(())` if the signature validated, or an error otherwise
+pub fn verify(
+    sig: &types::SignatureBytes,
+    msg: &[u8],
+    pk: &types::PublicKeyBytes,
+) -> CryptoResult<()> {
+    let pubkey = ic_secp256k1::PublicKey::deserialize_sec1(&pk.0).map_err(|e| {
+        CryptoError::MalformedPublicKey {
+            algorithm: AlgorithmId::EcdsaSecp256k1,
+            key_bytes: Some(pk.0.to_vec()),
+            internal_error: format!("{e:?}"),
+        }
+    })?;
+
+    // Previously this crate was implemented using OpenSSL, which does not
+    // check s-normalization, so we use the malleable verification here
+    match pubkey.verify_ecdsa_signature_prehashed_with_malleability(msg, &sig.0) {
+        true => Ok(()),
+        false => Err(CryptoError::SignatureVerification {
+            algorithm: AlgorithmId::EcdsaSecp256k1,
+            public_key_bytes: pk.0.to_vec(),
+            sig_bytes: sig.0.to_vec(),
+            internal_error: "verification failed".to_string(),
+        }),
+    }
+}

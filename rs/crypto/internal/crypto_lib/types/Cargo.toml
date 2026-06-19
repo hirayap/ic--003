@@ -1,0 +1,20 @@
+[package]
+name = "ic-crypto-internal-types"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+description.workspace = true
+documentation.workspace = true
+
+[dependencies]
+hex = { workspace = true }
+ic-protobuf = { path = "../../../../protobuf" }
+phantom_newtype = { path = "../../../../phantom_newtype" }
+serde = { workspace = true }
+serde_cbor = { workspace = true }
+strum = { workspace = true }
+strum_macros = { workspace = true }
+thiserror = { workspace = true }
+zeroize = { workspace = true }
+
+[dev-dependencies]

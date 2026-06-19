@@ -1,0 +1,25 @@
+[package]
+name = "ic-crypto-internal-basic-sig-ecdsa-secp256r1"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+description.workspace = true
+documentation.workspace = true
+
+[dependencies]
+base64 = { workspace = true }
+ic-secp256r1 = { path = "../../../../../../packages/ic-secp256r1" }
+ic-crypto-internal-types = { path = "../../../crypto_lib/types" }
+ic-crypto-secrets-containers = { path = "../../../../secrets_containers" }
+ic-types = { path = "../../../../../types/types" }
+rand = { workspace = true }
+serde = { workspace = true }
+serde_bytes = { workspace = true }
+zeroize = { workspace = true }
+
+[dev-dependencies]
+assert_matches = { workspace = true }
+hex = { workspace = true }
+ic-crypto-sha2 = { path = "../../../../sha2" }
+ic-crypto-test-utils-reproducible-rng = { path = "../../../../test_utils/reproducible_rng" }
+wycheproof = { version = "0.6", default-features = false, features = ["ecdsa"] }

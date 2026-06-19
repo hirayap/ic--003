@@ -1,0 +1,312 @@
+load("@rules_rust//cargo:defs.bzl", "cargo_build_script")
+load("@rules_rust//rust:defs.bzl", "rust_library", "rust_test")
+load("//bazel:canisters.bzl", "rust_canister")
+load("//bazel:defs.bzl", "rust_test_suite_with_extra_srcs")
+load("//bazel:prost.bzl", "generated_files_check")
+
+package(default_visibility = ["//visibility:public"])
+
+filegroup(
+    name = "protos",
+    srcs = glob(["proto/**/*.proto"]),
+)
+
+# See rs/nervous_system/feature_test.md
+
+cargo_build_script(
+    name = "build_script",
+    srcs = ["build.rs"],
+    data = [],  # build script data (e.g. template files) goes here
+    version = "0.1.0",
+    deps = [
+        # Keep sorted.
+        "//rs/types/base_types",
+        "@crate_index//:build-info-build",
+        "@crate_index//:prost-build",
+    ],
+)
+
+rust_library(
+    name = "swap",
+    srcs = glob([
+        "src/**",
+    ]),
+    crate_name = "ic_sns_swap",
+    proc_macro_deps = [
+        # Keep sorted.
+        "@crate_index//:async-trait",
+        "@crate_index//:rust_decimal_macros",
+    ],
+    version = "0.1.0",
+    deps = [
+        # Keep sorted.
+        "//packages/ic-http-types",
+        "//packages/icrc-ledger-types:icrc_ledger_types_storable",
+        "//rs/ledger_suite/common/ledger_core",
+        "//rs/ledger_suite/icp:icp_ledger",
+        "//rs/nervous_system/canisters",
+        "//rs/nervous_system/clients",
+        "//rs/nervous_system/common",
+        "//rs/nervous_system/neurons_fund",
+        "//rs/nervous_system/proto",
+        "//rs/nervous_system/runtime",
+        "//rs/rust_canisters/canister_log",
+        "//rs/sns/governance",
+        "//rs/types/base_types",
+        "//rs/utils",
+        "@crate_index//:candid",
+        "@crate_index//:comparable",
+        "@crate_index//:hex",
+        "@crate_index//:ic-cdk",
+        "@crate_index//:ic-metrics-encoder",
+        "@crate_index//:ic-stable-structures",
+        "@crate_index//:itertools",
+        "@crate_index//:lazy_static",
+        "@crate_index//:maplit",
+        "@crate_index//:prost",
+        "@crate_index//:rust_decimal",
+        "@crate_index//:serde",
+        "@crate_index//:serde_bytes",
+    ],
+)
+
+rust_canister(
+    name = "sns-swap-canister",
+    srcs = ["canister/canister.rs"],
+    proc_macro_deps = [
+        # Keep sorted.
+        "@crate_index//:async-trait",
+        "@crate_index//:rust_decimal_macros",
+    ],
+    service_file = ":canister/swap.did",
+    deps = [
+        # Keep sorted.
+        ":build_script",
+        ":swap",
+        "//packages/ic-http-types",
+        "//packages/icrc-ledger-types:icrc_ledger_types_storable",
+        "//rs/ledger_suite/common/ledger_core",
+        "//rs/ledger_suite/icp:icp_ledger",
+        "//rs/nervous_system/canisters",
+        "//rs/nervous_system/clients",
+        "//rs/nervous_system/common",
+        "//rs/nervous_system/neurons_fund",
+        "//rs/nervous_system/proto",
+        "//rs/nervous_system/runtime",
+        "//rs/rust_canisters/canister_log",
+        "//rs/sns/governance",
+        "//rs/types/base_types",
+        "//rs/utils",
+        "@crate_index//:build-info",
+        "@crate_index//:candid",
+        "@crate_index//:comparable",
+        "@crate_index//:hex",
+        "@crate_index//:ic-cdk",
+        "@crate_index//:ic-cdk-timers",
+        "@crate_index//:ic-metrics-encoder",
+        "@crate_index//:ic-stable-structures",
+        "@crate_index//:itertools",
+        "@crate_index//:lazy_static",
+        "@crate_index//:maplit",
+        "@crate_index//:prost",
+        "@crate_index//:rust_decimal",
+        "@crate_index//:serde",
+        "@crate_index//:serde_bytes",
+    ],
+)
+
+rust_test(
+    name = "swap_test",
+    crate = ":swap",
+    proc_macro_deps = [
+        # Keep sorted.
+        "@crate_index//:async-trait",
+        "@crate_index//:rust_decimal_macros",
+    ],
+    deps = [
+        # Keep sorted.
+        "//packages/ic-http-types",
+        "//packages/icrc-ledger-types:icrc_ledger_types_storable",
+        "//rs/ledger_suite/common/ledger_core",
+        "//rs/ledger_suite/icp:icp_ledger",
+        "//rs/nervous_system/canisters",
+        "//rs/nervous_system/clients",
+        "//rs/nervous_system/common",
+        "//rs/nervous_system/common/test_keys",
+        "//rs/nervous_system/common/test_utils",
+        "//rs/nervous_system/neurons_fund",
+        "//rs/nervous_system/proto",
+        "//rs/nervous_system/runtime",
+        "//rs/rust_canisters/canister_log",
+        "//rs/sns/governance",
+        "//rs/sns/swap/protobuf_generator:lib",
+        "//rs/test_utilities/compare_dirs",
+        "//rs/types/base_types",
+        "//rs/utils",
+        "@crate_index//:assert_matches",
+        "@crate_index//:build-info",
+        "@crate_index//:candid",
+        "@crate_index//:candid_parser",
+        "@crate_index//:comparable",
+        "@crate_index//:futures",
+        "@crate_index//:hex",
+        "@crate_index//:ic-cdk",
+        "@crate_index//:ic-cdk-timers",
+        "@crate_index//:ic-metrics-encoder",
+        "@crate_index//:ic-stable-structures",
+        "@crate_index//:itertools",
+        "@crate_index//:lazy_static",
+        "@crate_index//:maplit",
+        "@crate_index//:pretty_assertions",
+        "@crate_index//:proptest",
+        "@crate_index//:prost",
+        "@crate_index//:rust_decimal",
+        "@crate_index//:serde",
+        "@crate_index//:serde_bytes",
+        "@crate_index//:tempfile",
+        "@crate_index//:tokio",
+        "@crate_index//:tokio-test",
+    ],
+)
+
+rust_test(
+    name = "canister_unit_test",
+    srcs = glob(["canister/**/*.rs"]),
+    compile_data = ["canister/swap.did"],
+    crate_root = "canister/canister.rs",
+    proc_macro_deps = [
+        # Keep sorted.
+        "@crate_index//:async-trait",
+        "@crate_index//:rust_decimal_macros",
+    ],
+    deps = [
+        # Keep sorted.
+        ":build_script",
+        ":swap",
+        "//packages/ic-http-types",
+        "//packages/icrc-ledger-types:icrc_ledger_types_storable",
+        "//rs/ledger_suite/common/ledger_core",
+        "//rs/ledger_suite/icp:icp_ledger",
+        "//rs/nervous_system/canisters",
+        "//rs/nervous_system/clients",
+        "//rs/nervous_system/common",
+        "//rs/nervous_system/common/test_keys",
+        "//rs/nervous_system/common/test_utils",
+        "//rs/nervous_system/neurons_fund",
+        "//rs/nervous_system/proto",
+        "//rs/nervous_system/runtime",
+        "//rs/rust_canisters/canister_log",
+        "//rs/sns/governance",
+        "//rs/sns/swap/protobuf_generator:lib",
+        "//rs/test_utilities/compare_dirs",
+        "//rs/types/base_types",
+        "//rs/utils",
+        "@crate_index//:assert_matches",
+        "@crate_index//:build-info",
+        "@crate_index//:candid",
+        "@crate_index//:candid_parser",
+        "@crate_index//:comparable",
+        "@crate_index//:futures",
+        "@crate_index//:hex",
+        "@crate_index//:ic-cdk",
+        "@crate_index//:ic-cdk-timers",
+        "@crate_index//:ic-metrics-encoder",
+        "@crate_index//:ic-stable-structures",
+        "@crate_index//:itertools",
+        "@crate_index//:lazy_static",
+        "@crate_index//:maplit",
+        "@crate_index//:pretty_assertions",
+        "@crate_index//:proptest",
+        "@crate_index//:prost",
+        "@crate_index//:rust_decimal",
+        "@crate_index//:serde",
+        "@crate_index//:serde_bytes",
+        "@crate_index//:tempfile",
+        "@crate_index//:tokio",
+        "@crate_index//:tokio-test",
+    ],
+)
+
+rust_test_suite_with_extra_srcs(
+    name = "swap_integration_tests",
+    srcs = glob(
+        ["tests/**/*.rs"],
+        exclude = [
+            "tests/check_generated_files.rs",
+            "tests/common/mod.rs",
+            "tests/common/doubles.rs",
+        ],
+    ),
+    extra_srcs = [
+        "tests/common/mod.rs",
+        "tests/common/doubles.rs",
+    ],
+    proc_macro_deps = [
+        # Keep sorted.
+        "@crate_index//:async-trait",
+        "@crate_index//:rust_decimal_macros",
+    ],
+    deps = [
+        # Keep sorted.
+        ":build_script",
+        ":swap",
+        "//packages/ic-http-types",
+        "//packages/icrc-ledger-types:icrc_ledger_types_storable",
+        "//rs/ledger_suite/common/ledger_core",
+        "//rs/ledger_suite/icp:icp_ledger",
+        "//rs/nervous_system/canisters",
+        "//rs/nervous_system/clients",
+        "//rs/nervous_system/common",
+        "//rs/nervous_system/common/test_keys",
+        "//rs/nervous_system/common/test_utils",
+        "//rs/nervous_system/neurons_fund",
+        "//rs/nervous_system/proto",
+        "//rs/nervous_system/runtime",
+        "//rs/rust_canisters/canister_log",
+        "//rs/sns/governance",
+        "//rs/sns/swap/protobuf_generator:lib",
+        "//rs/test_utilities/compare_dirs",
+        "//rs/types/base_types",
+        "//rs/utils",
+        "@crate_index//:assert_matches",
+        "@crate_index//:build-info",
+        "@crate_index//:candid",
+        "@crate_index//:candid_parser",
+        "@crate_index//:comparable",
+        "@crate_index//:futures",
+        "@crate_index//:hex",
+        "@crate_index//:ic-cdk",
+        "@crate_index//:ic-cdk-timers",
+        "@crate_index//:ic-metrics-encoder",
+        "@crate_index//:ic-stable-structures",
+        "@crate_index//:itertools",
+        "@crate_index//:lazy_static",
+        "@crate_index//:maplit",
+        "@crate_index//:pretty_assertions",
+        "@crate_index//:proptest",
+        "@crate_index//:prost",
+        "@crate_index//:rust_decimal",
+        "@crate_index//:serde",
+        "@crate_index//:serde_bytes",
+        "@crate_index//:tempfile",
+        "@crate_index//:tokio",
+        "@crate_index//:tokio-test",
+    ],
+)
+
+generated_files_check(
+    name = "check_generated_files",
+    srcs = ["tests/check_generated_files.rs"],
+    data = glob(["src/gen/**"]) + [
+        ":protos",
+        "//rs/nervous_system/proto:protos",
+        "//rs/types/base_types:protos",
+    ],
+    manifest_dir = "rs/sns/swap",
+    deps = [
+        # Keep sorted.
+        "//rs/sns/swap/protobuf_generator:lib",
+        "//rs/test_utilities/compare_dirs",
+        "@crate_index//:tempfile",
+    ],
+)

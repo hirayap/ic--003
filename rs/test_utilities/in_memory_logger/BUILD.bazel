@@ -1,0 +1,24 @@
+load("@rules_rust//rust:defs.bzl", "rust_doc_test", "rust_library")
+
+package(default_visibility = ["//visibility:public"])
+
+rust_library(
+    name = "in_memory_logger",
+    srcs = glob(["src/**/*.rs"]),
+    crate_name = "ic_test_utilities_in_memory_logger",
+    deps = [
+        # Keep sorted.
+        "//rs/config",
+        "//rs/monitoring/logger",
+        "//rs/protobuf",
+        "@crate_index//:parking_lot",
+        "@crate_index//:serde_json",
+        "@crate_index//:slog",
+        "@crate_index//:slog-async",
+    ],
+)
+
+rust_doc_test(
+    name = "in_memory_logger_doc_test",
+    crate = ":in_memory_logger",
+)

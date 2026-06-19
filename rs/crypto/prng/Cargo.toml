@@ -1,0 +1,18 @@
+[package]
+name = "ic-crypto-prng"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+description.workspace = true
+documentation.workspace = true
+
+[dependencies]
+ic-crypto-internal-seed = { path = "../internal/crypto_lib/seed" }
+ic-types = { path = "../../types/types" }
+rand = { workspace = true }
+rand_chacha = { workspace = true }
+strum = { workspace = true }
+strum_macros = { workspace = true }
+
+[dev-dependencies]
+ic-types-test-utils = { path = "../../types/types_test_utils" }

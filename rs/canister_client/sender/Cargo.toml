@@ -1,0 +1,15 @@
+[package]
+name = "ic-canister-client-sender"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+description.workspace = true
+documentation.workspace = true
+
+[dependencies]
+ic-base-types = { path = "../../types/base_types" }
+ic-ed25519 = { path = "../../../packages/ic-ed25519" }
+ic-secp256k1 = { path = "../../../packages/ic-secp256k1" }
+ic-types = { path = "../../types/types" }
+rand = { workspace = true }
+rand_chacha = { workspace = true }

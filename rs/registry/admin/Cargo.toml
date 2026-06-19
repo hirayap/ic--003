@@ -1,0 +1,88 @@
+[package]
+name = "ic-admin"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+description.workspace = true
+documentation.workspace = true
+
+[dependencies]
+anyhow = { workspace = true }
+async-trait = { workspace = true }
+base64 = { workspace = true }
+candid = { workspace = true }
+chrono = { workspace = true }
+clap = { workspace = true }
+cycles-minting-canister = { path = "../../nns/cmc" }
+futures = { workspace = true }
+hex = { workspace = true }
+ic-admin-derive = { path = "../admin-derive" }
+ic-base-types = { path = "../../types/base_types" }
+ic-btc-interface = { workspace = true }
+ic-canister-client = { path = "../../canister_client" }
+ic-canister-client-sender = { path = "../../canister_client/sender" }
+ic-crypto-internal-types = { path = "../../crypto/internal/crypto_lib/types" }
+ic-crypto-utils-threshold-sig-der = { path = "../../crypto/utils/threshold_sig_der" }
+ic-http-utils = { path = "../../http_utils" }
+ic-interfaces-registry = { path = "../../interfaces/registry" }
+ic-management-canister-types-private = { path = "../../types/management_canister_types" }
+ic-nervous-system-clients = { path = "../../nervous_system/clients" }
+ic-nervous-system-common = { path = "../../nervous_system/common" }
+ic-nervous-system-common-test-keys = { path = "../../nervous_system/common/test_keys" }
+ic-nervous-system-humanize = { path = "../../nervous_system/humanize" }
+ic-nervous-system-proto = { path = "../../nervous_system/proto" }
+ic-nervous-system-root = { path = "../../nervous_system/root" }
+ic-nns-common = { path = "../../nns/common" }
+ic-nns-constants = { path = "../../nns/constants" }
+ic-nns-governance-api = { path = "../../nns/governance/api" }
+ic-nns-governance-conversions = { path = "../../nns/governance/conversions" }
+ic-nns-handler-lifeline-interface = { path = "../../nns/handlers/lifeline/interface" }
+ic-nns-handler-root = { path = "../../nns/handlers/root/impl" }
+ic-nns-init = { path = "../../nns/init" }
+ic-prep = { path = "../../prep" }
+ic-protobuf = { path = "../../protobuf" }
+ic-registry-client = { path = "../client" }
+ic-registry-client-helpers = { path = "../helpers" }
+ic-registry-keys = { path = "../keys" }
+ic-registry-local-store = { path = "../local_store" }
+ic-registry-nns-data-provider = { path = "../nns_data_provider" }
+ic-registry-nns-data-provider-wrappers = { path = "../nns_data_provider_wrappers" }
+ic-registry-provisional-whitelist = { path = "../provisional_whitelist" }
+ic-registry-resource-limits = { path = "../resource_limits" }
+ic-registry-routing-table = { path = "../routing_table" }
+ic-registry-subnet-features = { path = "../subnet_features" }
+ic-registry-subnet-type = { path = "../subnet_type" }
+ic-registry-transport = { path = "../transport" }
+ic-sns-init = { path = "../../sns/init" }
+ic-sns-wasm = { path = "../../nns/sns-wasm" }
+ic-types = { path = "../../types/types" }
+indexmap = "2.2.6"                                                                        # TODO: consider using the std's BTreeMap instead
+itertools = { workspace = true }
+maplit = "1.0.2"
+pretty_assertions = { workspace = true }
+prost = { workspace = true }
+registry-canister = { path = "../canister" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+strum = { workspace = true }
+strum_macros = { workspace = true }
+tempfile = { workspace = true }
+tokio = { workspace = true }
+url = { workspace = true }
+
+[dev-dependencies]
+assert_matches = { workspace = true }
+ic-nervous-system-agent = { path = "../../nervous_system/agent" }
+ic-nervous-system-chunks = { path = "../../nervous_system/chunks" }
+ic-nervous-system-integration-tests = { path = "../../nervous_system/integration_tests" }
+ic-nns-test-utils = { path = "../../nns/test_utils" }
+ic-registry-canister-api = { path = "../canister/api" }
+pocket-ic = { path = "../../../packages/pocket-ic" }
+
+[lib]
+name = "ic_admin"
+path = "src/lib.rs"
+
+[[bin]]
+name = "ic-admin"
+path = "bin/main.rs"

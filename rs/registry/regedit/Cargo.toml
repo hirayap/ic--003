@@ -1,0 +1,37 @@
+[package]
+name = "ic-regedit"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+description.workspace = true
+documentation.workspace = true
+
+[dependencies]
+anyhow = { workspace = true }
+clap = { workspace = true }
+ic-base-types = { path = "../../types/base_types" }
+ic-crypto-sha2 = { path = "../../crypto/sha2/" }
+ic-crypto-utils-threshold-sig-der = { path = "../../crypto/utils/threshold_sig_der" }
+ic-protobuf = { path = "../../protobuf" }
+ic-registry-client = { path = "../client" }
+ic-registry-client-helpers = { path = "../helpers" }
+ic-registry-keys = { path = "../keys" }
+ic-registry-local-store = { path = "../local_store" }
+ic-registry-nns-data-provider-wrappers = { path = "../nns_data_provider_wrappers" }
+ic-registry-subnet-type = { path = "../subnet_type" }
+ic-types = { path = "../../types/types" }
+prost = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tokio = { workspace = true }
+url = { workspace = true }
+
+[dev-dependencies]
+ic-prep = { path = "../../prep" }
+ic-registry-provisional-whitelist = { path = "../provisional_whitelist" }
+tempfile = { workspace = true }
+
+[[bin]]
+name = "ic-regedit"
+path = "src/main.rs"

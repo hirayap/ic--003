@@ -1,0 +1,17 @@
+load("@rules_rust//rust:defs.bzl", "rust_library")
+
+package(default_visibility = ["//visibility:public"])
+
+rust_library(
+    name = "time_helpers",
+    srcs = glob(
+        ["src/**"],
+        exclude = ["**/*tests.rs"],
+    ),
+    crate_name = "ic_nervous_system_time_helpers",
+    version = "0.0.1",
+    deps = [
+        # Keep sorted.
+        "@crate_index//:ic-cdk",
+    ],
+)

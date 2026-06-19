@@ -1,0 +1,193 @@
+//! Canister Http related public interfaces.
+use crate::validation::ValidationError;
+use ic_base_types::RegistryVersion;
+use ic_protobuf::proxy::ProxyDecodeError;
+use ic_types::{
+    NodeId,
+    artifact::CanisterHttpResponseId,
+    canister_http::{
+        CanisterHttpResponse, CanisterHttpResponseArtifact, CanisterHttpResponseShare,
+    },
+    consensus::Threshold,
+    crypto::{CryptoError, CryptoHashOf},
+    messages::CallbackId,
+};
+use ic_types_cycles::Cycles;
+
+#[derive(Debug)]
+pub enum InvalidCanisterHttpPayloadReason {
+    /// The [`CanisterHttpPayload`] is too large
+    PayloadTooBig {
+        expected: usize,
+        received: usize,
+    },
+    /// There are too many responses in the payload
+    TooManyResponses {
+        expected: usize,
+        received: usize,
+    },
+    /// The signed metadata does not match the metadata of the content
+    InvalidMetadata {
+        metadata_id: CallbackId,
+        content_id: CallbackId,
+    },
+    /// The content hash of the signed metadata does not match the actual hash of the content
+    ContentHashMismatch {
+        metadata_hash: CryptoHashOf<CanisterHttpResponse>,
+        calculated_hash: CryptoHashOf<CanisterHttpResponse>,
+    },
+    /// The content size of the signed metadata does not match the actual size of the content
+    ContentSizeMismatch {
+        metadata_size: u32,
+        calculated_size: u32,
+    },
+    /// The is_reject flag of the signed metadata does not match the actual response content type
+    IsRejectMismatch {
+        metadata_is_reject: bool,
+        calculated_is_reject: bool,
+    },
+    /// A timeout refers to a CallbackId that is unknown by the StateManager
+    UnknownCallbackId(CallbackId),
+    /// A CallbackId was included as a timeout, however the Request has not timed out at all
+    NotTimedOut(CallbackId),
+    /// The registry version of a response does not match the validation context
+    RegistryVersionMismatch {
+        expected: RegistryVersion,
+        received: RegistryVersion,
+    },
+    /// There was an error with a signature calculation
+    SignatureError(Box<CryptoError>),
+    /// A payment receipt claims a refund larger than the per-replica allowance
+    /// derived from the request's payment.
+    RefundExceedsAllowance {
+        refund: Cycles,
+        per_replica_allowance: Cycles,
+    },
+    /// Some of the signatures in the canister http proof were not members of
+    /// the canister http committee.
+    SignersNotMembers {
+        committee: Vec<NodeId>,
+        invalid_signers: Vec<NodeId>,
+        valid_signers: Vec<NodeId>,
+    },
+    /// There were not enough signers in the canister http response proof
+    NotEnoughSigners {
+        committee: Vec<NodeId>,
+        signers: Vec<NodeId>,
+        expected_threshold: Threshold,
+    },
+    /// The payload contains a duplicate response
+    DuplicateResponse(CallbackId),
+    DivergenceProofContainsMultipleCallbackIds,
+    DivergenceProofDoesNotMeetDivergenceCriteria,
+    /// The callback_id in a flexible response group does not match a response or proof within it.
+    FlexibleCallbackIdMismatch {
+        callback_id: CallbackId,
+        mismatched_id: CallbackId,
+    },
+    /// The number of responses in a flexible group is outside the [min, max] range.
+    FlexibleResponseCountOutOfRange {
+        callback_id: CallbackId,
+        count: usize,
+        min_responses: u32,
+        max_responses: u32,
+    },
+    /// A flexible response group has duplicate signers.
+    FlexibleDuplicateSigner {
+        callback_id: CallbackId,
+        signer: NodeId,
+    },
+    /// A signer in a flexible response group is not part of the flexible committee.
+    FlexibleSignerNotInCommittee {
+        callback_id: CallbackId,
+        signer: NodeId,
+    },
+    /// A flexible ok-response group contains a Reject response.
+    FlexibleRejectNotAllowedInOkResponses {
+        callback_id: CallbackId,
+    },
+    /// The payload is not in its designated section.
+    /// For example, a non-flexible response is not in the responses section
+    /// or a flexible response is not in the flexible_responses section.
+    InvalidPayloadSection(CallbackId),
+    /// A TooManyRejects error does not carry enough rejects.
+    FlexibleInsufficientRejectCount {
+        callback_id: CallbackId,
+        reject_count: usize,
+        min_needed: usize,
+    },
+    /// A TooManyRejects entry contains a non-Reject response.
+    FlexibleRejectExpectedInErrorResponse(CallbackId),
+    /// A ResponsesTooLarge error has incorrect total_requests or min_responses.
+    FlexibleResponsesTooLargeParamMismatch {
+        callback_id: CallbackId,
+        field: &'static str,
+        expected: u32,
+        actual: u32,
+    },
+    /// A ResponsesTooLarge error does not include enough OK shares to prove impossibility.
+    FlexibleResponsesTooLargeInsufficientEvidence {
+        callback_id: CallbackId,
+        ok_count: usize,
+        min_known_ok_needed: usize,
+    },
+    /// A ResponsesTooLarge error is invalid: the smallest responses actually fit.
+    FlexibleResponsesNotTooLarge(CallbackId),
+    /// The payload could not be deserialized
+    DecodeError(ProxyDecodeError),
+}
+
+/// A transient failure that can occur during validation of a [`CanisterHttpPayload`]
+#[derive(Debug)]
+pub enum CanisterHttpPayloadValidationFailure {
+    /// The state was not available at the time of validation
+    StateUnavailable,
+    /// The consensus registry version could not be retrieved from the summary
+    ConsensusRegistryVersionUnavailable,
+    /// The feature is not enabled
+    Disabled,
+    /// Membership Issue
+    Membership,
+}
+
+pub type CanisterHttpPayloadValidationError =
+    ValidationError<InvalidCanisterHttpPayloadReason, CanisterHttpPayloadValidationFailure>;
+
+#[derive(Debug)]
+pub enum CanisterHttpChangeAction {
+    AddToValidated(CanisterHttpResponseShare, CanisterHttpResponse),
+    AddToValidatedAndGossipResponse(CanisterHttpResponseShare, CanisterHttpResponse),
+    MoveToValidated(CanisterHttpResponseShare),
+    RemoveValidated(CanisterHttpResponseId),
+    RemoveUnvalidated(CanisterHttpResponseId),
+    RemoveContent(CryptoHashOf<CanisterHttpResponse>),
+    HandleInvalid(CanisterHttpResponseId, String),
+}
+
+pub type CanisterHttpChangeSet = Vec<CanisterHttpChangeAction>;
+
+/// Artifact pool for the Canister HTTP messages (query interface)
+pub trait CanisterHttpPool: Send + Sync {
+    fn get_validated_shares(&self) -> Box<dyn Iterator<Item = &CanisterHttpResponseShare> + '_>;
+    fn get_unvalidated_artifacts(
+        &self,
+    ) -> Box<dyn Iterator<Item = &CanisterHttpResponseArtifact> + '_>;
+    fn get_unvalidated_artifact(
+        &self,
+        share: &CanisterHttpResponseShare,
+    ) -> Option<&CanisterHttpResponseArtifact>;
+    // TODO: Likely not needed
+    fn get_response_content_items(
+        &self,
+    ) -> Box<dyn Iterator<Item = (&CryptoHashOf<CanisterHttpResponse>, &CanisterHttpResponse)> + '_>;
+
+    fn get_response_content_by_hash(
+        &self,
+        hash: &CryptoHashOf<CanisterHttpResponse>,
+    ) -> Option<CanisterHttpResponse>;
+
+    fn lookup_validated(
+        &self,
+        msg_id: &CanisterHttpResponseId,
+    ) -> Option<CanisterHttpResponseShare>;
+}

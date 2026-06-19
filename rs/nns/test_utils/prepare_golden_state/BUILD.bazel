@@ -1,0 +1,27 @@
+load("@rules_rust//rust:defs.bzl", "rust_binary", "rust_library")
+
+package(default_visibility = ["//visibility:public"])
+
+rust_library(
+    name = "prepare_golden_state",
+    srcs = ["src/lib.rs"],
+    crate_name = "ic_nns_test_utils_prepare_golden_state",
+    version = "0.0.1",
+    deps = [
+        # Keep sorted.
+        "@crate_index//:clap",
+        "@crate_index//:tempfile",
+    ],
+)
+
+rust_binary(
+    name = "watch_and_prepare",
+    srcs = ["src/watch_and_prepare.rs"],
+    version = "0.0.1",
+    deps = [
+        # Keep sorted.
+        ":prepare_golden_state",
+        "@crate_index//:clap",
+        "@crate_index//:tempfile",
+    ],
+)

@@ -1,0 +1,29 @@
+load("@rules_rust//rust:defs.bzl", "rust_doc_test", "rust_library", "rust_test_suite")
+
+package(default_visibility = ["//visibility:public"])
+
+rust_library(
+    name = "temporary",
+    srcs = glob(
+        ["src/**"],
+        exclude = ["**/*tests.rs"],
+    ),
+    crate_name = "ic_nervous_system_temporary",
+    version = "0.0.1",
+)
+
+rust_test_suite(
+    name = "temporary_integration_test",
+    srcs = glob(["tests/**/*.rs"]),
+    deps = [
+        ":temporary",
+    ],
+)
+
+rust_doc_test(
+    name = "temporary_doc_test",
+    crate = ":temporary",
+    deps = [
+        "@crate_index//:rand",  # Used by doc test.
+    ],
+)

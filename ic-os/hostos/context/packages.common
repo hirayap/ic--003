@@ -1,0 +1,72 @@
+# This defines all Ubuntu packages to be installed on the target image. The
+# packages here are intended to be the bare minimum required for replica
+# operation for the "prod" image. Please put debugging / dev
+# utilities into packages.dev, these will then be available on the dev
+# image only.
+
+# Need kernel to boot anything
+linux-image-generic-hwe-26.04
+initramfs-tools
+
+# Need systemd for boot process
+systemd
+systemd-sysv
+systemd-journal-remote
+systemd-resolved
+
+# Third-party services we will be running
+chrony
+openssh-server
+
+# Smartcard support
+pcscd
+opensc
+usbutils
+libusb-1.0-0
+
+# Required system setup tools
+attr
+ca-certificates
+curl
+iproute2
+iputils-ping
+jq
+less
+lvm2
+netcat-openbsd
+nftables
+traceroute
+parted
+python-is-python3
+rsync
+sudo
+udev
+zstd
+logrotate
+
+# SELinux support
+selinux-policy-default
+selinux-utils
+semodule-utils
+policycoreutils
+# this is required for policy building -- presently policy modules are built
+# inside the target which is not fully proper. When the build is moved out,
+# this package can be removed
+selinux-policy-dev
+checkpolicy
+
+# HostOS additions
+dosfstools
+ethtool
+ipmitool
+libvirt-daemon-system
+libvirt-dev
+locales
+lsof
+moreutils
+mtools
+nvme-cli
+ovmf
+pciutils
+qemu-system-x86
+strace

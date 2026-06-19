@@ -1,0 +1,79 @@
+[package]
+name = "rust-canister-tests"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+description.workspace = true
+documentation.workspace = true
+
+[dependencies]
+candid = { workspace = true }
+dfn_core = { path = "../dfn_core" }
+dfn_json = { path = "../dfn_json" }
+ic-cdk = { workspace = true }
+on_wire = { path = "../on_wire" }
+rand = { workspace = true }
+rand_pcg = "0.3.1"
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[[bin]]
+name = "json"
+path = "src/json.rs"
+
+[[bin]]
+name = "inter_canister_error_handling"
+path = "src/inter_canister_error_handling.rs"
+
+[[bin]]
+name = "nan_canonicalized"
+path = "src/nan_canonicalized.rs"
+
+[[bin]]
+name = "stable"
+path = "src/stable.rs"
+
+[[bin]]
+name = "time"
+path = "src/time.rs"
+
+[[bin]]
+name = "panics"
+path = "src/panics.rs"
+
+[dev-dependencies]
+assert_matches = { workspace = true }
+canister-test = { path = "../../rust_canisters/canister_test" }
+criterion = { workspace = true }
+dfn_candid = { path = "../dfn_candid" }
+ic-canister-client-sender = { path = "../../canister_client/sender" }
+ic-error-types = { path = "../../../packages/ic-error-types" }
+ic-management-canister-types-private = { path = "../../types/management_canister_types" }
+ic-test-identity = { path = "../../test_utilities/identity" }
+ic-test-utilities = { path = "../../test_utilities" }
+ic-types = { path = "../../types/types" }
+on_wire = { path = "../on_wire" }
+
+[[bench]]
+name = "json"
+harness = false
+
+[[test]]
+name = "test"
+path = "test/test.rs"
+
+[[test]]
+name = "rust-canisters-hooks"
+path = "test/hooks.rs"
+
+[[test]]
+name = "upgrade"
+path = "test/upgrade.rs"
+
+[[test]]
+name = "canister_management"
+path = "test/canister_management.rs"
+
+[[test]]
+name = "ingress"
+path = "test/ingress.rs"

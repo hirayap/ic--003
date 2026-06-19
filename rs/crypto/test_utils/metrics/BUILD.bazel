@@ -1,0 +1,33 @@
+load("@rules_rust//rust:defs.bzl", "rust_doc_test", "rust_library", "rust_test")
+
+package(default_visibility = ["//rs/crypto:__subpackages__"])
+
+rust_library(
+    name = "metrics",
+    testonly = True,
+    srcs = glob(["src/**/*.rs"]),
+    crate_name = "ic_crypto_test_utils_metrics",
+    version = "0.9.0",
+    deps = [
+        # Keep sorted.
+        "//rs/crypto/internal/logmon",
+        "//rs/monitoring/metrics",
+        "//rs/test_utilities/metrics",
+    ],
+)
+
+rust_test(
+    name = "metrics_test",
+    crate = ":metrics",
+    deps = [
+        # Keep sorted.
+        "//rs/crypto/internal/logmon",
+        "//rs/monitoring/metrics",
+        "//rs/test_utilities/metrics",
+    ],
+)
+
+rust_doc_test(
+    name = "metrics_doc_test",
+    crate = ":metrics",
+)

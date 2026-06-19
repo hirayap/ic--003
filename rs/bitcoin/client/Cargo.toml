@@ -1,0 +1,26 @@
+[package]
+name = "ic-btc-adapter-client"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+description.workspace = true
+documentation.workspace = true
+
+[dependencies]
+hyper-util = { workspace = true }
+ic-adapter-metrics-client = { path = "../../monitoring/adapter_metrics/client" }
+ic-http-endpoints-async-utils = { path = "../../http_endpoints/async_utils" }
+ic-btc-replica-types = { path = "../replica_types" }
+ic-btc-service = { path = "../service" }
+ic-config = { path = "../../config" }
+ic-interfaces-adapter-client = { path = "../../interfaces/adapter_client" }
+ic-logger = { path = "../../monitoring/logger" }
+ic-metrics = { path = "../../monitoring/metrics" }
+prometheus = { workspace = true }
+serde = { workspace = true }
+serde_bytes = { workspace = true }
+slog = { workspace = true }
+tokio = { workspace = true }
+tonic = { workspace = true }
+tower = { workspace = true }
+tracing = { workspace = true }

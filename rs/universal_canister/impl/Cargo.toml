@@ -1,0 +1,15 @@
+[package]
+name = "universal-canister"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+description.workspace = true
+documentation.workspace = true
+
+[dependencies]
+candid = { workspace = true }
+lazy_static = { workspace = true }
+serde = { workspace = true }
+
+[features]
+heartbeat = []

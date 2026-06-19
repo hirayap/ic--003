@@ -1,0 +1,32 @@
+[package]
+name = "ic-nns-init"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+description.workspace = true
+documentation.workspace = true
+
+[dependencies]
+canister-test = { path = "../../rust_canisters/canister_test" }
+clap = { workspace = true }
+ic-base-types = { path = "../../types/base_types" }
+ic-canister-client = { path = "../../canister_client" }
+ic-interfaces-registry = { path = "../../interfaces/registry" }
+ic-nns-common = { path = "../common" }
+ic-nns-constants = { path = "../constants" }
+ic-nns-test-utils = { path = "../../nns/test_utils" }
+ic-registry-local-store = { path = "../../registry/local_store" }
+ic-registry-proto-data-provider = { path = "../../registry/proto_data_provider" }
+ic-registry-transport = { path = "../../registry/transport" }
+ic-sys = { path = "../../sys" }
+ic-test-identity = { path = "../../test_utilities/identity" }
+icp-ledger = { path = "../../ledger_suite/icp" }
+tokio = { workspace = true }
+url = { workspace = true }
+
+[[bin]]
+name = "ic-nns-init"
+path = "src/main.rs"
+
+[dev-dependencies]
+tempfile = { workspace = true }

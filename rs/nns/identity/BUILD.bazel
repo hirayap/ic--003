@@ -1,0 +1,9 @@
+load("//bazel:canisters.bzl", "rust_canister")
+
+package(default_visibility = ["//visibility:public"])
+
+rust_canister(
+    name = "identity-canister",
+    srcs = ["canister/canister.rs"],
+    service_file = ":canister/empty.did",
+)

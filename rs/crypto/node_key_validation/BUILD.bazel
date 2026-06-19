@@ -1,0 +1,47 @@
+load("@rules_rust//rust:defs.bzl", "rust_library", "rust_test")
+
+package(default_visibility = ["//visibility:public"])
+
+rust_library(
+    name = "node_key_validation",
+    srcs = glob(["src/**"]),
+    crate_name = "ic_crypto_node_key_validation",
+    version = "0.9.0",
+    deps = [
+        # Keep sorted.
+        "//packages/ic-ed25519",
+        "//rs/crypto/internal/crypto_lib/multi_sig/bls12_381",
+        "//rs/crypto/internal/crypto_lib/threshold_sig/bls12_381",
+        "//rs/crypto/internal/crypto_lib/threshold_sig/canister_threshold_sig",
+        "//rs/crypto/internal/crypto_lib/types",
+        "//rs/crypto/node_key_validation/tls_cert_validation",
+        "//rs/protobuf",
+        "//rs/types/base_types",
+        "//rs/types/types",
+        "@crate_index//:hex",
+        "@crate_index//:serde",
+    ],
+)
+
+rust_test(
+    name = "node_key_validation_test",
+    crate = ":node_key_validation",
+    deps = [
+        # Keep sorted.
+        "//packages/ic-ed25519",
+        "//rs/crypto/internal/crypto_lib/multi_sig/bls12_381",
+        "//rs/crypto/internal/crypto_lib/threshold_sig/bls12_381",
+        "//rs/crypto/internal/crypto_lib/threshold_sig/canister_threshold_sig",
+        "//rs/crypto/internal/crypto_lib/types",
+        "//rs/crypto/node_key_validation/tls_cert_validation",
+        "//rs/crypto/test_utils/keys",
+        "//rs/crypto/utils/basic_sig",
+        "//rs/protobuf",
+        "//rs/types/base_types",
+        "//rs/types/types",
+        "@crate_index//:assert_matches",
+        "@crate_index//:curve25519-dalek",
+        "@crate_index//:hex",
+        "@crate_index//:serde",
+    ],
+)

@@ -1,0 +1,22 @@
+[package]
+name = "xnet-test"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+description.workspace = true
+documentation.workspace = true
+
+[[bin]]
+name = "xnet-test-canister"
+path = "src/main.rs"
+
+[dependencies]
+candid = { workspace = true }
+futures = { workspace = true }
+ic-cdk = { workspace = true }
+ic-dummy-getrandom-for-wasm = { path = "../../../packages/ic-dummy-getrandom-for-wasm" }
+ic-management-canister-types = { workspace = true }
+rand = { workspace = true }
+rand_pcg = "0.3"
+serde = { workspace = true }
+serde_bytes = { workspace = true }

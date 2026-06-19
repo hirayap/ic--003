@@ -1,0 +1,17 @@
+[package]
+authors.workspace = true
+description.workspace = true
+documentation.workspace = true
+edition.workspace = true
+name = "phantom_newtype"
+version.workspace = true
+
+[dependencies]
+candid = { workspace = true }
+ic-heap-bytes = { path = "../../packages/ic-heap-bytes" }
+num-traits = { workspace = true }
+serde = { workspace = true }
+slog = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }

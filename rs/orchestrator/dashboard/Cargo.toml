@@ -1,0 +1,18 @@
+[package]
+name = "ic-dashboard"
+version.workspace = true
+authors.workspace = true
+edition.workspace = true
+description.workspace = true
+documentation.workspace = true
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[dependencies]
+async-trait = { workspace = true }
+tokio = { workspace = true }
+tokio-util = { workspace = true }
+
+[lib]
+name = "ic_dashboard"
+path = "src/dashboard.rs"
